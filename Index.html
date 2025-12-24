@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>เกมส์ท้ายตัวเลข</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #fdfbfb, #ebedee);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.card {
+    background: white;
+    width: 420px;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    text-align: center;
+}
+
+h1 {
+    color: #ff6b6b;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    font-size: 1.1em;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    margin-top: 15px;
+}
+
+button {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    font-size: 1.1em;
+    background: #ff6b6b;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #ff5252;
+}
+
+.restart {
+    background: #4dabf7;
+}
+
+.restart:hover {
+    background: #339af0;
+}
+
+#result {
+    margin-top: 20px;
+    font-size: 1.2em;
+    font-weight: bold;
+}
+
+.ai {
+    margin-top: 10px;
+    color: #555;
+    font-style: italic;
+}
+
+.history {
+    margin-top: 8px;
+    color: #777;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h1>🎯 เกมส์ท้ายตัวเลข </h1>
+    <p>ทายตัวเลข 1–100 (ไม่เกิน 10 ครั้ง)</p>
+
+    <input type="number" id="guessInput" placeholder="พิมพ์เลขที่คิดว่าใช่">
+    <button onclick="guess()">ทายเลย</button>
+    <button class="restart" onclick="restartGame()">🔁 Restart เกม</button>
+
+    <div id="result">ลองทายดูสิ 😄</div>
+    <div class="ai" id="aiReply">🤖 AI: พร้อมแซวแล้ว</div>
+
+    <div class="history" id="tryCount">คุณทายไป 0 ครั้ง</div>
+    <div class="history" id="history">ประวัติ: -</div>
+</div>
+
+<script>
+let number, tries, guesses;
+
+const aiWrong = [
+    "🤖 เอ๊ะ ยังไม่ใช่นะ ลองคิดใหม่",
+    "🤖 ใจเย็น ๆ อย่ารีบ",
+    "🤖 เดาแบบนี้ AI เริ่มเป็นห่วง",
+    "🤖 เลขมันไม่ได้หนีไปไหนนะ 😂",
+    "🤖 สมาธิหน่อยมนุษย์!"
+];
+
+const aiCorrect = [
+    "🤖 โอ้โห มนุษย์คนนี้ไม่ธรรมดา!",
+    "🤖 เก่งเกินไปแล้ว 😎",
+    "🤖 AI ยอมแพ้แล้ว!"
+];
+
+const aiLose = [
+    "🤖 หมดโอกาสแล้วนะ… ไปฝึกมาใหม่ 😅",
+    "🤖 10 ครั้งแล้วยังไม่โดน… เจ็บนิด ๆ",
+    "🤖 AI ขอชนะตานี้ละกัน 😂"
+];
+
+function randomAI(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function restartGame() {
+    number = Math.floor(Math.random() * 100) + 1;
+    tries = 0;
+    guesses = [];
+
+    document.getElementById("result").textContent = "เริ่มเกมใหม่แล้ว ลองทาย!";
+    document.getElementById("aiReply").textContent = "🤖 AI: พร้อมละ มาเลย";
+    document.getElementById("tryCount").textContent = "คุณทายไป 0 ครั้ง";
+    document.getElementById("history").textContent = "ประวัติ: -";
+    document.getElementById("guessInput").value = "";
+}
+
+function guess() {
+    let answer = Number(document.getElementById("guessInput").value);
+
+    if (!answer || answer < 1 || answer > 100) {
+        document.getElementById("result").textContent = "กรอกเลข 1–100 ก่อนสิ";
+        return;
+    }
+
+    tries++;
+    guesses.push(answer);
+
+    if (answer > number) {
+        document.getElementById("result").textContent = "มากไป 😅";
+        document.getElementById("aiReply").textContent = randomAI(aiWrong);
+    } else if (answer < number) {
+        document.getElementById("result").textContent = "น้อยไป 😅";
+        document.getElementById("aiReply").textContent = randomAI(aiWrong);
+    } else {
+        document.getElementById("result").textContent = "🎉 ถูกต้องแล้ว!";
+        document.getElementById("aiReply").textContent = randomAI(aiCorrect);
+        return;
+    }
+
+    document.getElementById("tryCount").textContent =
+        "คุณทายไป " + tries + " ครั้ง";
+
+    document.getElementById("history").textContent =
+        "ประวัติ: " + guesses.join(", ");
+
+    if (tries >= 10) {
+        document.getElementById("result").textContent =
+            "❌ หมดโอกาส เลขคือ " + number;
+        document.getElementById("aiReply").textContent = randomAI(aiLose);
+    }
+}
+
+restartGame();
+</script>
+
+</body>
+</html>
